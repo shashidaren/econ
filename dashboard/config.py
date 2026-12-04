@@ -363,3 +363,25 @@ try:
         os.environ.get("ECON_PICK_RISK_PER_TRADE", "0.75"))))
 except ValueError:
     PICK_RISK_PER_TRADE_PCT = 0.75
+
+# --- Market Pulse tab (macro drivers + precious-metals & stock news) ---------
+# Combines live macro/ratio reads from the board's existing caches with curated
+# world & market RSS headlines (Google News -> Bing News -> Yahoo Finance RSS)
+# under isolated `pulse_news:*` circuit breakers. Context and education only.
+PULSE_ENABLED = os.environ.get("ECON_PULSE", "1") not in ("0", "false", "no")
+PULSE_NEWS_ENABLED = os.environ.get("ECON_PULSE_NEWS", "1") not in ("0", "false", "no")
+try:
+    PULSE_NEWS_TTL = max(300, int(os.environ.get("ECON_PULSE_NEWS_TTL", "1800")))
+except ValueError:
+    PULSE_NEWS_TTL = 1800
+TTL["pulse_news"] = PULSE_NEWS_TTL
+try:
+    PULSE_NEWS_WINDOW_DAYS = max(1, min(int(
+        os.environ.get("ECON_PULSE_NEWS_DAYS", "7")), 30))
+except ValueError:
+    PULSE_NEWS_WINDOW_DAYS = 7
+try:
+    PULSE_NEWS_PER_TOPIC = max(1, min(int(
+        os.environ.get("ECON_PULSE_NEWS_PER_TOPIC", "4")), 6))
+except ValueError:
+    PULSE_NEWS_PER_TOPIC = 4

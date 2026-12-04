@@ -263,13 +263,68 @@ footer{margin-top:36px;color:var(--muted);font-size:12px;border-top:1px solid va
 .econ-glossary dt{font-weight:650;font-size:12.5px}
 .econ-glossary dd{color:var(--muted);font-size:12px;margin:0}
 .econ-coverage{color:var(--muted);font-size:11.5px;margin-top:10px}
+.pulse-strip{background:linear-gradient(180deg,#121a28,#12161f);border:1px solid #2c4f78;border-radius:11px;padding:12px 15px;margin:12px 0 8px}
+.pulse-strip-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pulse-strip-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px}
+.pulse-cta{display:inline-block;background:#16243a;border:1px solid var(--accent);color:var(--text);padding:4px 11px;border-radius:8px;font-size:12px;font-weight:650}
+.pulse-cta:hover{background:#1d3150}
+.pulse-strip-news{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:6px}
+.pulse-strip-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.35}
+.pulse-strip-item small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px}
+.pulse-backdrops{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:12px 0}
+.pulse-backdrop{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px;display:flex;flex-direction:column;gap:9px}
+.pulse-backdrop.metals{border-color:#6d5a24}
+.pulse-backdrop.stocks{border-color:#2c4f78}
+.pulse-posture{font-size:23px;font-weight:750;letter-spacing:.2px}
+.pulse-meter{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+.pulse-meter i{display:block;height:100%}
+.pulse-meter .seg-tw{background:var(--up)}
+.pulse-meter .seg-mx{background:var(--warn)}
+.pulse-meter .seg-hw{background:var(--down)}
+.pulse-meter-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted)}
+.pulse-sig-list{list-style:none;padding:0;margin:2px 0 0;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:9px}
+.pulse-sig-list li{font-size:12.5px;line-height:1.38;display:flex;gap:8px;align-items:baseline}
+.pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.pulse-dot.tailwind{background:var(--up)}
+.pulse-dot.mixed{background:var(--warn)}
+.pulse-dot.headwind{background:var(--down)}
+.pulse-dot.missing{background:var(--muted);opacity:.5}
+.pulse-spot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;margin:12px 0}
+.pulse-rm{background:#171812;border:1px solid #4d431e;border-radius:8px;padding:7px 9px;font-size:12px;font-variant-numeric:tabular-nums}
+.pulse-rm b{color:#f5c542;font-size:14px}
+.pulse-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0 14px}
+.pulse-hl-card{background:var(--panel);border:1px solid #2c4f78;border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:5px}
+.pulse-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:13px;margin:12px 0}
+.pulse-topic{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 15px;display:flex;flex-direction:column;gap:9px}
+.pulse-topic-guide{background:var(--panel2);border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.pulse-news-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.pulse-news-item{border-top:1px solid var(--line);padding-top:9px}
+.pulse-news-item:first-child{border-top:none;padding-top:0}
+.pulse-news-title{font-size:13.5px;font-weight:600;line-height:1.36}
+.pulse-news-title a{color:var(--text)}
+.pulse-news-title a:hover{color:var(--accent);text-decoration:underline}
+.pulse-news-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.pulse-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.pulse-tag{display:inline-block;font-size:10px;font-weight:650;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.pulse-tag.ok{color:var(--up);border-color:#27685e;background:#10221f}
+.pulse-tag.caution{color:var(--warn);border-color:#78631e;background:#211d10}
+.pulse-tag.risk{color:var(--down);border-color:#773c3a;background:#251414}
+.pulse-why{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+.pulse-drivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:12px 0}
+.pulse-driver{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+.pulse-driver-effects{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.pulse-effect{background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.38;color:var(--muted)}
+.pulse-effect small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-bottom:3px;color:var(--text)}
+.pulse-effect.metals small{color:#f5c542}
+.pulse-effect.stocks small{color:var(--accent)}
 @media(max-width:640px){
   body{padding:12px 12px 28px;font-size:14px}
   header{gap:7px;align-items:flex-start;flex-direction:column}
   header h1{font-size:20px}
   nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-bottom:12px}
   nav.tabs a{padding:7px 11px}
-  .grid,.stock-grid{grid-template-columns:1fr;gap:9px}
+  .grid,.stock-grid,.pulse-topics,.pulse-drivers,.pulse-backdrops{grid-template-columns:1fr;gap:9px}
+  .pulse-driver-effects{grid-template-columns:1fr}
   .cols{grid-template-columns:1fr;gap:12px}
   .bar-row{grid-template-columns:minmax(95px,34%) 1fr 54px;gap:6px}
   .brief{grid-template-columns:1fr}
@@ -590,6 +645,7 @@ def tabs(active):
     return ('<nav class="tabs" aria-label="Main navigation">'
             + link("/", "board", "Board")
             + link("/summary", "summary", "Summary")
+            + link("/pulse", "pulse", "Pulse")
             + link("/economies", "economies", "Economy 101")
             + link("/drawdowns", "drawdowns", "Drawdowns")
             + link("/stocks", "stocks", "Stocks")
@@ -2444,6 +2500,10 @@ def build_page(sections, *, demo=False, generated_at=None, refresh=300,
     if brief:
         body.append(briefing_html(brief))
 
+    pulse_view = sections.get("pulse")
+    if isinstance(pulse_view, dict) and pulse_view.get("status") == "ok":
+        body.append(pulse_strip_html(pulse_view, now=now))
+
     # --- Markets ------------------------------------------------------------
     body.append(_section_heading(
         "World indices", "daily close (Yahoo / FRED / CNBC / Tencent / Sina / Stooq)",
@@ -2554,3 +2614,534 @@ FRED / NY Fed / ECB / US Treasury (rates &amp; curve). Data for information only
     return (PAGE.replace("__STYLE__", STYLE)
                 .replace("__REFRESH__", str(max(60, int(refresh))))
                 .replace("__BODY__", "".join(body)))
+
+
+# ---------------------------------------------------------------------------
+# Market Pulse — Stocks & Precious Metals drivers + world news snippets
+# ---------------------------------------------------------------------------
+
+def _pulse_tag_cls(tone: str | None) -> str:
+    return tone if tone in ("ok", "caution", "risk") else "muted"
+
+
+def pulse_strip_html(pulse_view: dict, *, now=None) -> str:
+    """Compact glance strip on the main `/` wall-board linking to `/pulse`."""
+    if not isinstance(pulse_view, dict) or pulse_view.get("status") != "ok":
+        return ""
+    backdrops = pulse_view.get("backdrops") or {}
+    m_bd = backdrops.get("metals") or {}
+    s_bd = backdrops.get("stocks") or {}
+    spot = pulse_view.get("metals_spot") or {}
+    gs = (spot.get("gold_silver_ratio") or {}).get("value")
+    gold_rm = (spot.get("gold") or {}).get("rm_per_gram")
+    silver_rm = (spot.get("silver") or {}).get("rm_per_gram")
+
+    pills = []
+    if m_bd.get("posture"):
+        pills.append(
+            f'<span class="pulse-tag {_pulse_tag_cls(m_bd.get("tone"))}">'
+            f'Gold &amp; Silver: {esc(m_bd["posture"])}</span>'
+        )
+    if s_bd.get("posture"):
+        pills.append(
+            f'<span class="pulse-tag {_pulse_tag_cls(s_bd.get("tone"))}">'
+            f'Stocks: {esc(s_bd["posture"])}</span>'
+        )
+    if gs is not None:
+        pills.append(f'<span class="pulse-tag">Gold/Silver {fmt_num(gs, 1)}x</span>')
+    if gold_rm is not None:
+        pills.append(f'<span class="pulse-tag">Gold ~RM {fmt_num(gold_rm, 2)}/g</span>')
+    if silver_rm is not None:
+        pills.append(f'<span class="pulse-tag">Silver ~RM {fmt_num(silver_rm, 2)}/g</span>')
+
+    news_block = pulse_view.get("news") or {}
+    highlights = (news_block.get("highlights") or [])[:3]
+    hl_cards = []
+    for item in highlights:
+        href = _safe_link(item.get("link"))
+        title_html = (
+            f'<a href="{esc(href)}" target="_blank" rel="noopener noreferrer">'
+            f'{esc(item.get("title") or "")}</a>'
+            if href else esc(item.get("title") or "")
+        )
+        age = _news_age(item.get("published_utc"), now=now)
+        chan = item.get("channel") or {}
+        meta_bits = [esc(item.get("topic_title") or ""), esc(item.get("publisher") or "")]
+        if age:
+            meta_bits.append(esc(age))
+        if chan.get("label"):
+            meta_bits.append(esc(chan["label"]))
+        hl_cards.append(
+            f'<div class="pulse-strip-item">{title_html}'
+            f'<small>{" · ".join(b for b in meta_bits if b)}</small></div>'
+        )
+
+    news_html = (
+        '<div class="pulse-strip-news">' + "".join(hl_cards) + "</div>"
+        if hl_cards else
+        f'<div class="meta">{esc(news_block.get("message") or "World & bullion headlines warming in background.")}</div>'
+    )
+    return (
+        '<section class="pulse-strip" aria-label="Stocks and precious metals pulse">'
+        '<div class="pulse-strip-head">'
+        '<div class="pulse-strip-pills">'
+        '<b style="font-size:12.5px;letter-spacing:.3px">Stocks &amp; Precious Metals Pulse</b>'
+        + "".join(pills) +
+        '</div>'
+        '<a class="pulse-cta" href="/pulse">Open Market Pulse &amp; News →</a>'
+        '</div>'
+        + news_html +
+        '</section>'
+    )
+
+
+def _pulse_backdrop_card(bd: dict, variant: str) -> str:
+    if not isinstance(bd, dict):
+        return ""
+    tone = esc(bd.get("tone") or "muted")
+    counts = bd.get("counts") or {}
+    avail = max(1, int(counts.get("available") or 0))
+    tw = int(counts.get("tailwind") or 0)
+    mx = int(counts.get("mixed") or 0)
+    hw = int(counts.get("headwind") or 0)
+    ms = int(counts.get("missing") or 0)
+
+    if int(counts.get("available") or 0) > 0:
+        w_tw = round(tw / avail * 100.0, 1)
+        w_mx = round(mx / avail * 100.0, 1)
+        w_hw = max(0.0, round(100.0 - w_tw - w_mx, 1))
+        meter = (
+            '<div class="pulse-meter" role="img" aria-label="Macro force balance">'
+            f'<i class="seg-tw" style="width:{w_tw}%"></i>'
+            f'<i class="seg-mx" style="width:{w_mx}%"></i>'
+            f'<i class="seg-hw" style="width:{w_hw}%"></i>'
+            '</div>'
+        )
+    else:
+        meter = '<div class="pulse-meter"></div>'
+
+    sig_items = []
+    for sig in bd.get("signals") or []:
+        bias = str(sig.get("bias") or "missing")
+        if bias not in ("tailwind", "mixed", "headwind", "missing"):
+            bias = "missing"
+        sig_items.append(
+            f'<li><span class="pulse-dot {bias}"></span>'
+            f'<span><b>{esc(sig.get("label") or "")}:</b> {esc(sig.get("detail") or "")}</span></li>'
+        )
+
+    return (
+        f'<section class="pulse-backdrop {esc(variant)}">'
+        f'<div class="pick-kicker">{esc(bd.get("subtitle") or "")}</div>'
+        f'<div class="row" style="align-items:baseline;justify-content:space-between">'
+        f'<h3 style="font-size:17px">{esc(bd.get("title") or "")}</h3>'
+        f'<span class="pulse-posture tone-{tone}">{esc(bd.get("posture") or "—")}</span>'
+        f'</div>'
+        f'{meter}'
+        f'<div class="pulse-meter-legend">'
+        f'<span><b class="tone-ok">{tw}</b> Tailwind</span>'
+        f'<span><b class="tone-caution">{mx}</b> Mixed</span>'
+        f'<span><b class="tone-risk">{hw}</b> Headwind</span>'
+        + (f'<span><b>{ms}</b> Awaiting</span>' if ms else "")
+        + '</div>'
+        f'<p style="font-size:13px;color:var(--text)">{esc(bd.get("summary") or "")}</p>'
+        f'<ul class="pulse-sig-list">{"".join(sig_items)}</ul>'
+        f'</section>'
+    )
+
+
+def _pulse_spot_section(spot: dict) -> str:
+    if not isinstance(spot, dict):
+        return ""
+    gold = spot.get("gold") or {}
+    silver = spot.get("silver") or {}
+    gs = spot.get("gold_silver_ratio") or {}
+    sg = spot.get("spx_gold_ratio") or {}
+    myr_ref = spot.get("myr_reference") or {}
+
+    def metal_card(title: str, unit_label: str, data: dict, *, is_silver=False) -> str:
+        if not data.get("available"):
+            return (
+                f'<div class="card"><div class="name">{esc(title)}</div>'
+                '<div class="section-empty">awaiting quote…</div></div>'
+            )
+        up = (data.get("chg") or 0) > 0
+        rm_g = data.get("rm_per_gram")
+        if rm_g is not None:
+            extra_rm = (
+                f' · <b>RM {fmt_num(data.get("rm_per_100g"), 2)}</b> / 100g'
+                if is_silver and data.get("rm_per_100g") is not None else ""
+            )
+            rm_html = (
+                f'<div class="pulse-rm">Indicative: <b>RM {fmt_num(rm_g, 2)}</b> / gram{extra_rm}'
+                f'<div class="meta" style="margin-top:2px">USD/MYR {fmt_num(myr_ref.get("rate"), 4)} '
+                f'({esc(myr_ref.get("date") or "?")}) · spot math only</div></div>'
+            )
+        else:
+            rm_html = (
+                f'<div class="meta">Indicative MYR/g omitted: '
+                f'{esc(spot.get("myr_note") or "USD/MYR unavailable")}</div>'
+            )
+        dd_line = ""
+        if not is_silver and data.get("close_drawdown_pct") is not None:
+            dd_pct = float(data["close_drawdown_pct"])
+            peak = data.get("close_peak")
+            peak_d = data.get("close_peak_date") or "history"
+            dd_line = (
+                f'<div class="meta">Peak distance: <b>{dd_pct:+.2f}%</b> vs closing high '
+                f'(${fmt_num(peak, 2)} on {esc(peak_d)})</div>'
+            )
+        stale = ' · <span class="warn-inline">stale</span>' if data.get("stale") else ""
+        return (
+            f'<div class="card">'
+            f'<div class="name">{esc(title)} · {esc(unit_label)}</div>'
+            f'<div class="row"><span class="price">${fmt_num(data.get("usd_oz"), 2)}</span>'
+            f'{chg_html(data.get("chg"), data.get("chg_pct") or 0.0)}</div>'
+            f'{sparkline(data.get("spark") or [], up=up)}'
+            f'{rm_html}{dd_line}'
+            f'<div class="meta">as of {esc(data.get("date") or "?")} · '
+            f'{esc(data.get("source") or "market")}{stale}</div>'
+            f'</div>'
+        )
+
+    gs_val = gs.get("value")
+    gs_win = gs.get("window_chg_pct")
+    gs_card = (
+        '<div class="card">'
+        '<div class="name">Gold / Silver Ratio · oz of Silver per 1 oz Gold</div>'
+        + (
+            f'<div class="row"><span class="price">{fmt_num(gs_val, 1)}x</span>'
+            f'{_pct_span(gs_win) if gs_win is not None else ""}</div>'
+            f'{sparkline(gs.get("series") or [], color="#e5a50a")}'
+            f'<p style="font-size:12px;color:var(--muted)">{esc(gs.get("read") or "")}</p>'
+            if gs_val is not None else
+            f'<div class="section-empty">{esc(gs.get("read") or "awaiting data")}</div>'
+        )
+        + '</div>'
+    )
+
+    sg_val = sg.get("value")
+    sg_win = sg.get("window_chg_pct")
+    sg_card = (
+        '<div class="card">'
+        '<div class="name">S&amp;P 500 Priced in Gold · oz of Gold per S&amp;P unit</div>'
+        + (
+            f'<div class="row"><span class="price">{fmt_num(sg_val, 2)} oz</span>'
+            f'{_pct_span(sg_win) if sg_win is not None else ""}</div>'
+            f'{sparkline(sg.get("series") or [], color="#4a9eff")}'
+            f'<p style="font-size:12px;color:var(--muted)">{esc(sg.get("read") or "")}</p>'
+            if sg_val is not None else
+            f'<div class="section-empty">{esc(sg.get("read") or "awaiting data")}</div>'
+        )
+        + '</div>'
+    )
+
+    return (
+        '<div class="pulse-spot-grid">'
+        + metal_card("Gold Spot / Futures", "USD / troy oz", gold, is_silver=False)
+        + metal_card("Silver Spot / Futures", "USD / troy oz", silver, is_silver=True)
+        + gs_card
+        + sg_card
+        + "</div>"
+        + (f'<p class="note">{esc(spot.get("myr_note") or "")}</p>'
+           if myr_ref.get("available") else "")
+    )
+
+
+def _pulse_news_item_html(item: dict, *, now=None, show_topic=False) -> str:
+    href = _safe_link(item.get("link"))
+    title = esc(item.get("title") or "")
+    title_html = (
+        f'<a href="{esc(href)}" target="_blank" rel="noopener noreferrer">{title}</a>'
+        if href else title
+    )
+    age = _news_age(item.get("published_utc"), now=now)
+    myt = _myt_timestamp(item.get("published_utc"))
+    pub = esc(item.get("publisher") or "RSS feed")
+    meta_parts = []
+    if show_topic and item.get("topic_title"):
+        meta_parts.append(f'<b>{esc(item["topic_title"])}</b>')
+    meta_parts.append(pub)
+    if age:
+        meta_parts.append(esc(age))
+    if myt and myt != "timestamp unavailable":
+        meta_parts.append(esc(myt))
+
+    chan = item.get("channel") or {}
+    tag_cls = _pulse_tag_cls(chan.get("tone"))
+    tags = []
+    if chan.get("label"):
+        tags.append(f'<span class="pulse-tag {tag_cls}">{esc(chan["label"])}</span>')
+    if chan.get("stocks_tag"):
+        tags.append(f'<span class="pulse-tag">{esc(chan["stocks_tag"])}</span>')
+    if chan.get("metals_tag"):
+        tags.append(f'<span class="pulse-tag">{esc(chan["metals_tag"])}</span>')
+    why_html = (
+        f'<div class="pulse-why">Usual channel: {esc(chan["why"])}</div>'
+        if chan.get("why") else ""
+    )
+    return (
+        f'<div class="pulse-news-title">{title_html}</div>'
+        f'<div class="pulse-news-meta">{" · ".join(meta_parts)}</div>'
+        f'<div class="pulse-tags">{"".join(tags)}</div>'
+        f'{why_html}'
+    )
+
+
+def _pulse_news_section(news_block: dict, *, now=None) -> str:
+    if not isinstance(news_block, dict):
+        return '<div class="section-empty">Awaiting world &amp; bullion news…</div>'
+
+    status = str(news_block.get("status") or "waiting")
+    status_cls = (
+        "ok" if status == "ok"
+        else ("warn" if status in ("partial", "cached", "waiting", "disabled") else "bad")
+    )
+    checked = news_block.get("checked_at_utc") or news_block.get("fetched_at_utc")
+    next_sec = news_block.get("next_check_in_seconds")
+    interval_min = max(1, round((news_block.get("refresh_interval_seconds") or 1800) / 60))
+    cadence_bits = [f"RSS re-checked every {interval_min} min"]
+    if checked:
+        cadence_bits.append(_dual_market_time(checked))
+    if isinstance(next_sec, int):
+        cadence_bits.append(f"next check in ~{max(0, round(next_sec / 60))} min")
+    cached_badge = (
+        ' <span class="badge cached">cached · temporary feed outage</span>'
+        if news_block.get("served_from_cache") else ""
+    )
+    demo_badge = (
+        ' <span class="badge demo">DEMO synthetic snippets</span>'
+        if news_block.get("demo") else ""
+    )
+    refresh_err = (
+        f'<div class="stock-diagnostics">Last refresh issue: '
+        f'{esc(news_block.get("refresh_error"))}</div>'
+        if news_block.get("refresh_error") else ""
+    )
+    prov_issues = news_block.get("provider_issues") or []
+    prov_diag = provider_html(prov_issues, limit=3) if prov_issues else ""
+
+    parts = [
+        f'<div class="stock-status {status_cls}">'
+        f'<b>{esc(news_block.get("message") or "")}</b>{cached_badge}{demo_badge}'
+        f'<div class="meta" style="margin-top:4px">{" · ".join(cadence_bits)}</div>'
+        f'{refresh_err}{prov_diag}'
+        f'</div>'
+    ]
+
+    highlights = news_block.get("highlights") or []
+    if highlights:
+        hl_cards = [
+            f'<article class="pulse-hl-card">'
+            f'{_pulse_news_item_html(item, now=now, show_topic=True)}'
+            f'</article>'
+            for item in highlights[:4]
+        ]
+        parts.append(
+            '<div class="pick-kicker" style="margin:12px 0 6px">'
+            'Latest snippets across all channels</div>'
+            '<div class="pulse-highlights">' + "".join(hl_cards) + "</div>"
+        )
+
+    topic_cards = []
+    for topic in news_block.get("topics") or []:
+        items = topic.get("items") or []
+        src_badge = (
+            f'<span class="badge">{esc(topic["provider"])}</span>'
+            if topic.get("provider") else ""
+        )
+        if items:
+            list_html = (
+                '<ul class="pulse-news-list">'
+                + "".join(
+                    f'<li class="pulse-news-item">'
+                    f'{_pulse_news_item_html(it, now=now, show_topic=False)}</li>'
+                    for it in items
+                )
+                + "</ul>"
+            )
+        else:
+            err_msg = topic.get("error") or "No dated headlines matched inside the window."
+            list_html = f'<p class="news-empty">{esc(err_msg)}</p>'
+
+        topic_cards.append(
+            f'<section class="pulse-topic">'
+            f'<div class="stock-head">'
+            f'<div><div class="pick-kicker">{esc(topic.get("kicker") or "")}</div>'
+            f'<h3 style="font-size:16px;margin-top:2px">{esc(topic.get("title") or "")}</h3></div>'
+            f'{src_badge}'
+            f'</div>'
+            f'<div class="pulse-topic-guide"><b>Why laymen watch this:</b> '
+            f'{esc(topic.get("guide") or "")}</div>'
+            f'{list_html}'
+            f'</section>'
+        )
+    if topic_cards:
+        parts.append('<div class="pulse-topics">' + "".join(topic_cards) + "</div>")
+    return "".join(parts)
+
+
+def _pulse_drivers_section(drivers: list[dict]) -> str:
+    if not drivers:
+        return '<div class="section-empty">Awaiting macro driver data…</div>'
+    cards = []
+    for d in drivers:
+        tone = esc(d.get("tone") or "muted")
+        cards.append(
+            f'<article class="pulse-driver">'
+            f'<div class="stock-head">'
+            f'<div><div class="pick-kicker">{esc(d.get("kicker") or "")}</div>'
+            f'<h3 style="font-size:15.5px;margin-top:2px">{esc(d.get("title") or "")}</h3></div>'
+            f'<span class="price tone-{tone}" style="font-size:18px">{esc(d.get("reading") or "—")}</span>'
+            f'</div>'
+            f'<div class="meta">{esc(d.get("meta") or "")}</div>'
+            f'<p style="font-size:12.5px">{esc(d.get("what_it_is") or "")}</p>'
+            f'<div class="pulse-driver-effects">'
+            f'<div class="pulse-effect stocks"><small>For Stocks</small>{esc(d.get("stocks_effect") or "")}</div>'
+            f'<div class="pulse-effect metals"><small>For Gold &amp; Silver</small>{esc(d.get("metals_effect") or "")}</div>'
+            f'</div>'
+            f'</article>'
+        )
+    return '<div class="pulse-drivers">' + "".join(cards) + "</div>"
+
+
+def _pulse_cheatsheet_html(rows: list[dict]) -> str:
+    if not rows:
+        return ""
+    body_rows = []
+    for row in rows:
+        s_tone, s_txt = row.get("stocks") or ("muted", "—")
+        g_tone, g_txt = row.get("gold") or ("muted", "—")
+        ag_tone, ag_txt = row.get("silver") or ("muted", "—")
+        body_rows.append(
+            "<tr>"
+            f'<td><b>{esc(row.get("event") or "")}</b></td>'
+            f'<td><span class="pulse-tag {_pulse_tag_cls(s_tone)}">{esc(s_txt)}</span></td>'
+            f'<td><span class="pulse-tag {_pulse_tag_cls(g_tone)}">{esc(g_txt)}</span></td>'
+            f'<td><span class="pulse-tag {_pulse_tag_cls(ag_tone)}">{esc(ag_txt)}</span></td>'
+            f'<td style="color:var(--muted)">{esc(row.get("why") or "")}</td>'
+            "</tr>"
+        )
+    return (
+        '<div class="pick-table-wrap">'
+        '<div class="pick-table-scroll">'
+        '<table class="pick-table">'
+        '<thead><tr>'
+        '<th>World Event / Happening</th>'
+        '<th>Stocks</th>'
+        '<th>Gold</th>'
+        '<th>Silver</th>'
+        '<th>Plain-English Why (incl. MYR lens)</th>'
+        '</tr></thead>'
+        f'<tbody>{"".join(body_rows)}</tbody>'
+        '</table></div></div>'
+    )
+
+
+def build_pulse_page(pulse_view, *, demo=False, generated_at=None, refresh=300):
+    """Render `/pulse` — layman-friendly drivers & news for stocks and metals."""
+    now = generated_at or datetime.now(timezone.utc).astimezone()
+    banner = (
+        '<span class="badge demo">DEMO MODE — sample data (live on the server)</span>'
+        if demo else ""
+    )
+    pulse_view = pulse_view if isinstance(pulse_view, dict) else {}
+
+    if pulse_view.get("status") == "disabled":
+        body = (
+            f'<header><h1>ECON<span>.</span>world</h1>'
+            f'<span class="updated">updated {esc(now.strftime("%Y-%m-%d %H:%M %Z"))}</span>'
+            f'{banner}</header>'
+            f'{tabs("pulse")}'
+            f'<div class="stock-status warn">{esc(pulse_view.get("message") or "Disabled.")}</div>'
+        )
+        return (PAGE.replace("__STYLE__", STYLE)
+                    .replace("__REFRESH__", str(max(60, int(refresh))))
+                    .replace("__BODY__", body)
+                    .replace("<title>econ — world at a glance</title>",
+                             "<title>Market Pulse — econ</title>"))
+
+    backdrops = pulse_view.get("backdrops") or {}
+    spot = pulse_view.get("metals_spot") or {}
+    gs_series = ((spot.get("gold_silver_ratio") or {}).get("series")) or []
+    sg_series = ((spot.get("spx_gold_ratio") or {}).get("series")) or []
+
+    charts_html = (
+        '<div class="cols">'
+        '<div class="big-chart">'
+        '<div class="chart-title">Gold-to-Silver Ratio (oz of Silver per 1 oz Gold · recent window)</div>'
+        + (line_chart(gs_series, color="#e5a50a", zero_line=False,
+                      fmt=lambda v: f"{v:,.1f}x")
+           if len(gs_series) >= 2 else '<div class="chart-empty">awaiting Gold &amp; Silver history</div>')
+        + '<div class="note">Higher = gold outperforming silver (often safe-haven or recession tone); '
+          'lower = silver catching up (often industrial / solar / broad commodity strength).</div>'
+        '</div>'
+        '<div class="big-chart">'
+        '<div class="chart-title">S&amp;P 500 Priced in Gold (troy oz of Gold · recent window)</div>'
+        + (line_chart(sg_series, color="#4a9eff", zero_line=False,
+                      fmt=lambda v: f"{v:,.2f} oz")
+           if len(sg_series) >= 2 else '<div class="chart-empty">awaiting S&amp;P 500 &amp; Gold history</div>')
+        + '<div class="note">Measures US equities in real bullion rather than paper currency. '
+          'Rising line = stocks beating gold; falling line = gold beating stocks.</div>'
+        '</div>'
+        '</div>'
+    )
+
+    news_block = pulse_view.get("news") or {}
+    body = [
+        f'<header><h1>ECON<span>.</span>world</h1>'
+        f'<span class="updated">updated {esc(now.strftime("%Y-%m-%d %H:%M %Z"))}</span>'
+        f'{banner}</header>',
+        tabs("pulse"),
+        '<div class="stock-intro">'
+        '<h2 style="margin-top:0">Market Pulse — Stocks &amp; Precious Metals at a Glance</h2>'
+        '<p>Plain-English view of <strong>what is happening in the world</strong> and '
+        '<strong>how the big economic forces are pushing or pulling Stocks, Gold, and Silver</strong> '
+        'right now — including indicative Malaysian Ringgit (<code>RM/gram</code>) translations.</p>'
+        f'<p>{esc(pulse_view.get("disclaimer") or "")}</p>'
+        '</div>',
+        '<h2>1. Macro Tug-of-War at a Glance <span class="src">· derived live from board indicators</span></h2>',
+        '<div class="pulse-backdrops">'
+        + _pulse_backdrop_card(backdrops.get("metals") or {}, "metals")
+        + _pulse_backdrop_card(backdrops.get("stocks") or {}, "stocks")
+        + '</div>',
+        '<h2>2. Precious Metals &amp; Cross-Asset Yardsticks <span class="src">· USD spot + indicative MYR</span></h2>',
+        _pulse_spot_section(spot),
+        '<h2>3. World &amp; Market News Snippets <span class="src">· key-less public RSS · context only</span></h2>',
+        _pulse_news_section(news_block, now=now),
+        '<h2>4. The 6 Forces Moving Prices — In Plain English <span class="src">· live readings + layman guide</span></h2>',
+        _pulse_drivers_section(pulse_view.get("drivers") or []),
+        '<h2>5. Stocks vs. Gold vs. Silver Ratio Charts <span class="src">· ~60-observation history</span></h2>',
+        charts_html,
+        '<h2>6. Layman Cheat Sheet — How World Events Usually Move Prices <span class="src">· textbook rules of thumb</span></h2>',
+        _pulse_cheatsheet_html(pulse_view.get("cheatsheet") or []),
+        '<details class="stock-method">'
+        '<summary>How Market Pulse works &amp; important limitations</summary>'
+        f'<p>{esc(news_block.get("limitations") or "")}</p>'
+        '<ul>'
+        '<li><b>No extra market-data risk:</b> all macro readings, ratios, and MYR conversions '
+        'reuse the cached series already fetched for the Board and Drawdowns tabs.</li>'
+        '<li><b>Isolated news breakers:</b> world &amp; bullion RSS feeds run on a 30-minute cadence '
+        'under dedicated <code>pulse_news:*</code> circuit breakers so a news outage cannot slow down '
+        'stock quotes, drawdowns, or macro charts.</li>'
+        '<li><b>Textbook channels, not predictions:</b> markets look forward — if a rate cut or war '
+        'risk was already expected, prices can move in the opposite direction ("buy the rumour, sell the news").</li>'
+        '<li><b>Indicative MYR figures:</b> spot math only (<code>USD/oz × USD/MYR ÷ 31.1034768</code>); '
+        'physical coins/bars and jewellery carry dealer spreads, minting premiums, and workmanship charges.</li>'
+        '</ul>'
+        '</details>',
+        f'<footer>Market Pulse combines cached macro/commodity series with public RSS headlines '
+        f'(Google News / Bing News / Yahoo Finance). Educational context only — not investment advice.</footer>',
+    ]
+
+    return (
+        PAGE.replace("__STYLE__", STYLE)
+            .replace("__REFRESH__", str(max(60, int(refresh))))
+            .replace("__BODY__", "".join(body))
+            .replace('<button type="button" id="refresh-now">Refresh now</button>',
+                     '<button type="button" id="refresh-now">Fetch latest news</button>')
+            .replace("document.getElementById('refresh-now').addEventListener('click', () => location.reload());",
+                     "document.getElementById('refresh-now').addEventListener('click', () => { status.textContent = 'Refreshing world & bullion news feeds…'; location.assign('/pulse?refresh=1'); });")
+            .replace("<title>econ — world at a glance</title>",
+                     "<title>Market Pulse — Stocks & Precious Metals — econ</title>")
+    )

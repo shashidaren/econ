@@ -4,11 +4,12 @@ Self-hosted, glanceable **global macro dashboard** for a Debian LXC container
 (hostname `econ`, LAN IP `192.168.0.149`, port `8080`).
 
 A dark-mode wall-board for world indices, commodities, currencies, inflation,
-central-bank rates, and the US yield curve — plus an **Economy 101** tab that
-explains the US and Malaysian economies in plain English, and a **Stocks** tab that
-screens a fixed US watchlist and lists every short-term technical candidate
-under $50 that passes (up to seven, ranked) with backward-looking
-low/medium/high risk labels. Served
+central-bank rates, and the US yield curve — plus a **Pulse** tab connecting
+world & bullion news snippets with plain-English macro drivers for stocks, gold,
+and silver, an **Economy 101** tab that explains the US and Malaysian economies
+in plain English, and a **Stocks** tab that screens a fixed US watchlist and
+lists every short-term technical candidate under $50 that passes (up to seven,
+ranked) with backward-looking low/medium/high risk labels. Served
 by a **Python-stdlib-only app** (no pip, no venv, no Docker, no CDN). Market data
 needs no API keys; optional Telegram notifications need your own bot token.
 
@@ -108,6 +109,40 @@ it: tests always pass an explicit `--env-file`. A credential or syntax problem
 there is reported by `--check` and never by the auto-updater's gate.
 
 Preview without a server (sample data): `ECON_DEMO=1 python3 dashboard/app.py`
+
+## Market Pulse — Stocks & Precious Metals at a glance
+
+- `/pulse` — plain-English macro drivers, relative-value ratios, and curated
+  world/bullion RSS snippets; `/api/pulse` returns the JSON view model (also
+  nested in `/api/summary` as `pulse` and summarised on `/` via a compact
+  glance strip).
+- **Macro Tug-of-War scorecards:** side-by-side **Precious Metals Backdrop
+  (Gold & Silver)** and **Stock Market Backdrop** cards built from five live
+  channels already cached on the board — real interest rates (`DFII10` or
+  `Fed funds − 10Y breakeven`), inflation & crude oil, the `10Y–2Y` yield curve
+  & global GDP breadth, global equity risk mood (`up/populated` + Copper vs
+  Gold), and USD breadth with a Malaysian Ringgit (`USD/MYR`) lens.
+- **Precious metals & cross-asset yardsticks:** spot Gold and Silver in
+  `USD / troy oz` alongside indicative `RM / gram` (and Silver `RM / 100g`)
+  when both metal and ECB `USD/MYR` quotes are fresh (`USD/oz × USD/MYR ÷ 31.1034768`,
+  excluding dealer spreads/workmanship), plus **Gold/Silver Ratio** (`Au ÷ Ag`)
+  and **S&P 500 Priced in Gold** (`S&P ÷ Gold`) with ~60-observation inline SVG
+  charts.
+- **World & market news snippets:** five curated RSS streams (*Gold, Silver &
+  Bullion*, *Central Banks, Rates & Bond Yields*, *Inflation, Jobs & Growth*,
+  *Geopolitics, Tariffs & Oil*, *Stock Market, Earnings & AI/Chips*) via
+  Google News RSS → Bing News RSS → Yahoo Finance RSS on a 30-minute cadence
+  (`ECON_PULSE_NEWS_TTL=1800`) under isolated `pulse_news:*` circuit breakers.
+  Undated items are dropped, duplicates across streams are removed, and each
+  headline carries a rule-based textbook channel tag explaining how markets
+  *usually* read that theme. Click **Fetch latest news** (`/pulse?refresh=1`)
+  to reset `pulse_news:*` breakers and pull fresh feeds immediately.
+- **Layman cheat sheet:** a 7-scenario reference table showing how rate cuts,
+  sticky rates, inflation/oil shocks, wars/tariffs, strong earnings/AI booms,
+  recessions, and USD/MYR moves typically affect **Stocks**, **Gold**, and
+  **Silver**. Configure with `ECON_PULSE=0`, `ECON_PULSE_NEWS=0`,
+  `ECON_PULSE_NEWS_DAYS=7`, and `ECON_PULSE_NEWS_PER_TOPIC=4`. Educational
+  context only — never a forecast or investment advice.
 
 ## Economy 101 — US vs Malaysia, in plain English
 
@@ -467,6 +502,7 @@ LXC connectivity test are still required before claiming live delivery.
 | Short-term US stock history | Sina US daily K (`stock.finance.sina.com.cn` JSONP) | Nasdaq historical API (`api.nasdaq.com`) → Tencent K-lines (both hosts, per-host breakers) → one Yahoo Finance `v7/finance/spark` batch → Stooq `.us` daily CSV; last good screen is served badged `cached · sources blocked · data as of …` if all fail |
 | Delayed US stock quotes (overlay only, every 5 min) | Sina US quote batch (`hq.sinajs.cn/list=gb_...`, 1 batched call) | Nasdaq quote API (`api.nasdaq.com/api/quote/{SYM}/info`) → Tencent quote batch (`qt.gtimg.cn/q=us...`) → Yahoo `v8/finance/chart` meta; falls back to <1h cached quotes or settled daily closes |
 | Stock headlines (context only) | Google News RSS (`news.google.com/rss/search`, 7-day query) | Bing News RSS (`format=RSS`) → Yahoo Finance headline RSS |
+| Market Pulse macro & bullion news (context only, every 30 min) | Google News RSS (`news.google.com/rss/search`, 5 topic streams, isolated `pulse_news:*` breakers) | Bing News RSS (`format=RSS`) → Yahoo Finance RSS; transient outages serve <6h cached snippets without polluting `/` board errors |
 | Optional Telegram alerts (not a market-data source) | Telegram Bot API (`api.telegram.org`); your bot token stays in server-local `.env` | Persistent dedupe/cooldown; failed delivery never changes the screen; no stale-quote replay |
 
 ### Resilience

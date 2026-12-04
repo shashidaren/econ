@@ -4409,6 +4409,54 @@ def fetch_news(candidates, *, days=7, per_symbol=3):
     return news.fetch_news(candidates, days=days, per_symbol=per_symbol)
 
 
+def fetch_pulse_news(*, days=7, per_topic=4):
+    """Macro, precious-metals, and stock-market news snippets (see pulse.py)."""
+    import pulse
+
+    return pulse.fetch_pulse_news(days=days, per_topic=per_topic)
+
+
+def _doctor_pulse_news(run_checks):
+    """Probe the Pulse tab's macro & precious-metals RSS cascade."""
+    import news
+    import pulse
+
+    reset_breakers("pulse_news")
+    topic = pulse.TOPICS[0]
+    probes = (
+        ("Google News RSS (metals)", lambda: pulse.google_topic_url(topic["query"], 7)),
+        ("Bing News RSS (metals)", lambda: pulse.bing_topic_url(topic["query"], 7)),
+        ("Yahoo Finance RSS (GC=F)", lambda: pulse.yahoo_topic_url(topic["yahoo_symbol"], 7)),
+    )
+    checks = []
+    for label, build_url in probes:
+        def _probe(b=build_url):
+            body = _get(b(), timeout=8)
+            items = news.parse_feed(body)
+            if not items:
+                raise RuntimeError("empty or unparseable RSS")
+            newest = max((i["published"] for i in items if i["published"]),
+                         default=None)
+            stamp = newest.isoformat(timespec="minutes") if newest else "no dates"
+            return f"{len(items)} item(s), newest {stamp}"
+        checks.append((label, _probe))
+
+    def _cascade():
+        reset_breakers("pulse_news")
+        res = pulse.fetch_pulse_news(days=7, per_topic=2)
+        cov = res.get("coverage") or {}
+        if res.get("status") == "unavailable":
+            raise RuntimeError(res.get("message") or "pulse news unavailable")
+        return (
+            f"{res['status']} · {cov.get('headlines') or 0} item(s) across "
+            f"{cov.get('with_headlines') or 0}/{cov.get('topics') or 0} topics "
+            f"via {', '.join(cov.get('providers') or [])}"
+        )
+
+    checks.append(("pulse news cascade", _cascade))
+    run_checks(checks, width=26)
+
+
 if __name__ == "__main__":
     # CLI diagnostics for the server:
     #   python3 /opt/econ/dashboard/sources.py            one check per panel
@@ -4501,7 +4549,7 @@ if __name__ == "__main__":
         print(f"curl: {CURL_BIN or 'NOT FOUND (urllib only)'} | yahoo pace "
               f"{YAHOO_MIN_INTERVAL}s | yahoo cookie {'on' if YAHOO_USE_COOKIE else 'off'}")
 
-        print("\n[1/12] FX & macro")
+        print("\n[1/13] FX & macro")
         _run_checks([
             ("frankfurter.app", lambda: _get_json(
                 "https://api.frankfurter.app/latest?from=USD&to=EUR,JPY")["date"]),
@@ -4515,7 +4563,7 @@ if __name__ == "__main__":
                 ["US", "MY"], "NE.TRD.GNFS.ZS", "trade")),
         ], width=26)
 
-        print("\n[2/12] Rates, curve & their official fallbacks")
+        print("\n[2/13] Rates, curve & their official fallbacks")
         _run_checks([
             ("fred DFF", lambda: fred_series("DFF", years=1)[-1]),
             ("fred ECBDFR", lambda: fred_series("ECBDFR", years=1)[-1]),
@@ -4527,7 +4575,7 @@ if __name__ == "__main__":
             ("ustreasury breakeven", lambda: _ustreasury_breakeven_series(years=1)[-1]),
         ], width=24)
 
-        print("\n[3/12] FRED quote series (mapped to board cards, including fallbacks)")
+        print("\n[3/13] FRED quote series (mapped to board cards, including fallbacks)")
         mapped_fred = {sid for sid, _age in FRED_QUOTE_MAP.values()}
         mapped_fred.update(
             sid for fallbacks in FRED_QUOTE_FALLBACKS.values()
@@ -4538,7 +4586,7 @@ if __name__ == "__main__":
             for sid in sorted(mapped_fred)
         ], width=24)
 
-        print("\n[4/12] FRED candidate series (not wired in yet)")
+        print("\n[4/13] FRED candidate series (not wired in yet)")
         if FRED_PROBE_CANDIDATES:
             _run_checks([
                 (f"fred {sid}", lambda s=sid: _fred_probe(s, monthly=s.endswith("USDM")))
@@ -4547,13 +4595,13 @@ if __name__ == "__main__":
         else:
             print("  (no unverified candidates)")
 
-        print("\n[5/12] Yahoo Finance (cookie + crumb handshake, charts, spark batch)")
+        print("\n[5/13] Yahoo Finance (cookie + crumb handshake, charts, spark batch)")
         _doctor_yahoo(_run_checks)
 
-        print("\n[6/12] CNBC quote candidates (international indices)")
+        print("\n[6/13] CNBC quote candidates (international indices)")
         _doctor_cnbc(_run_checks)
 
-        print("\n[7/12] Stooq & CoinGecko")
+        print("\n[7/13] Stooq & CoinGecko")
         checks = []
         for scheme, domain, tag in (("https", "stooq.com", ""),
                                     ("https", "stooq.pl", ""),
@@ -4565,7 +4613,7 @@ if __name__ == "__main__":
                            lambda c=coin, s=sym: _coingecko_history(s, days=30)[-1]))
         _run_checks(checks, width=24)
 
-        print("\n[8/12] Tencent / Sina (indices FRED does not publish)")
+        print("\n[8/13] Tencent / Sina (indices FRED does not publish)")
         reset_breakers("tencent")
         reset_breakers("sina")
         clear_asia_cache()
@@ -4581,10 +4629,10 @@ if __name__ == "__main__":
             ("euro stoxx ^stx", lambda: _asia_probe("^stx")),
         ], width=24)
 
-        print("\n[9/12] US stock history (Stocks tab; Sina -> Nasdaq -> Tencent hosts, PFE probe)")
+        print("\n[9/13] US stock history (Stocks tab; Sina -> Nasdaq -> Tencent hosts, PFE probe)")
         _doctor_stock_history(_run_checks)
 
-        print("\n[10/12] Stock headline feeds (Stocks tab; Google -> Bing -> Yahoo)")
+        print("\n[10/13] Stock headline feeds (Stocks tab; Google -> Bing -> Yahoo)")
         import news
         reset_breakers("google_news")
         reset_breakers("bing_news")
@@ -4604,11 +4652,14 @@ if __name__ == "__main__":
             probe_checks.append((label, _probe))
         _run_checks(probe_checks, width=24)
 
-        print("\n[11/12] US stock delayed quotes (Stocks tab; Sina -> Nasdaq -> Tencent, PFE probe)")
+        print("\n[11/13] US stock delayed quotes (Stocks tab; Sina -> Nasdaq -> Tencent, PFE probe)")
         _doctor_stock_quotes(_run_checks)
 
-        print("\n[12/12] Index drawdowns & live index quotes (Drawdowns tab; Sina -> Nasdaq -> Tencent -> MSCI -> FRED; gold: Yahoo -> Stooq -> CoinGecko)")
+        print("\n[12/13] Index drawdowns & live index quotes (Drawdowns tab; Sina -> Nasdaq -> Tencent -> MSCI -> FRED; gold: Yahoo -> Stooq -> CoinGecko)")
         _doctor_drawdowns(_run_checks)
+
+        print("\n[13/13] Macro & precious-metals news feeds (Pulse tab; Google -> Bing -> Yahoo)")
+        _doctor_pulse_news(_run_checks)
 
         print("\nProvider breakers after the probe:")
         _print_breakers()

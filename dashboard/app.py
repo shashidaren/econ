@@ -10,12 +10,14 @@ Python stdlib only (no pip deps). Runs as a systemd service on the LXC.
 
 Endpoints:  /             the dashboard
             /summary      prose summary
+            /pulse        macro drivers & world news for stocks & precious metals
             /economies    Economy 101 (US vs Malaysia explainer)
             /drawdowns    index peak-to-current drawdowns
             /api/drawdowns index drawdown data as JSON
             /stocks       short-term stock screen
             /pick         best-pick planner (price, MYT timing, sell plan)
             /api/summary  data as JSON
+            /api/pulse    Market Pulse view as JSON
             /api/economies Economy 101 view as JSON
             /api/stocks   stock screen as JSON
             /api/pick     best-pick plan as JSON
@@ -43,6 +45,7 @@ import config
 import economy
 import drawdown
 import pick as pick_planner
+import pulse as pulse_engine
 import render
 import sources
 import stocks as stock_screener
@@ -555,6 +558,71 @@ def build_registry():
 
     reg.append(("drawdown_quotes", drawdown_quotes_data,
                 config.TTL.get("drawdown_quotes", drawdown.QUOTE_TTL)))
+
+    # 9. Market Pulse world & bullion RSS snippets (30-min TTL, isolated
+    # `pulse_news:*` breakers; never writes CACHE["err"] so a news-feed hiccup
+    # never pollutes the main macro board's source-error footer).
+    def pulse_news_data():
+        if not getattr(config, "PULSE_ENABLED", True) or not getattr(
+                config, "PULSE_NEWS_ENABLED", True):
+            return {
+                "status": "disabled",
+                "message": "Market Pulse news snippets are disabled (ECON_PULSE_NEWS=0).",
+                "window_days": getattr(config, "PULSE_NEWS_WINDOW_DAYS", 7),
+                "topics": [
+                    {"id": t["id"], "title": t["title"], "kicker": t["kicker"],
+                     "guide": t["guide"], "provider": None, "items": [], "error": None}
+                    for t in pulse_engine.TOPICS
+                ],
+                "highlights": [],
+                "errors": {},
+                "news_providers": [],
+                "coverage": {"topics": len(pulse_engine.TOPICS),
+                             "with_headlines": 0, "headlines": 0, "providers": []},
+                "limitations": pulse_engine.LIMITATIONS,
+            }
+        try:
+            result = backend.fetch_pulse_news(
+                days=getattr(config, "PULSE_NEWS_WINDOW_DAYS", 7),
+                per_topic=getattr(config, "PULSE_NEWS_PER_TOPIC", 4),
+            )
+        except Exception as exc:  # noqa: BLE001 — never crash the refresher
+            result = {
+                "status": "unavailable",
+                "message": (
+                    f"Macro & bullion news lookup failed: "
+                    f"{type(exc).__name__}: {exc}"
+                )[:240],
+                "window_days": getattr(config, "PULSE_NEWS_WINDOW_DAYS", 7),
+                "topics": [
+                    {"id": t["id"], "title": t["title"], "kicker": t["kicker"],
+                     "guide": t["guide"], "provider": None, "items": [], "error": None}
+                    for t in pulse_engine.TOPICS
+                ],
+                "highlights": [],
+                "errors": {},
+                "news_providers": [],
+                "coverage": {"topics": len(pulse_engine.TOPICS),
+                             "with_headlines": 0, "headlines": 0, "providers": []},
+                "limitations": pulse_engine.LIMITATIONS,
+            }
+        if result.get("status") == "unavailable":
+            prev_entry = cache_get("pulse_news") or {}
+            prev = prev_entry.get("data")
+            prev_at = prev_entry.get("at") or 0
+            if (isinstance(prev, dict) and prev.get("highlights")
+                    and (time.time() - float(prev_at)) < 6 * 3600):
+                degraded = dict(prev)
+                degraded["status"] = "cached"
+                degraded["served_from_cache"] = True
+                degraded["refresh_error"] = str(
+                    result.get("message") or "pulse news refresh failed"
+                )[:240]
+                return degraded
+        return result
+
+    reg.append(("pulse_news", pulse_news_data,
+                config.TTL.get("pulse_news", 1800)))
 
     return reg
 
@@ -1172,11 +1240,117 @@ def summary():
         "stock_screen": stock_screen_data,
         "economy_history": get_data("economy_history") or {},
         "drawdowns": drawdown_view(),
+        "pulse_news": _pulse_news_view(providers=providers),
     }
     out["pick"] = build_pick(stock_screen_data, demo=config.DEMO)
     out["briefing"] = briefing.build_briefing(out)
     out["economy"] = economy.build_economy(out)
+    out["pulse"] = build_pulse_view(out, demo=config.DEMO)
     return out
+
+
+def _pulse_provider_issues(providers, news_view=None):
+    scope = (news_view or {}).get("news_providers")
+    scope = {str(name) for name in scope} if scope is not None else None
+    out = []
+    for item in providers or []:
+        name = str(item.get("provider") or "")
+        if not name.startswith("pulse_news:"):
+            continue
+        if scope is not None and scope and name not in scope:
+            continue
+        out.append(dict(item))
+    return out
+
+
+def _pulse_news_view(*, providers=None, now: datetime | None = None) -> dict:
+    now_dt = now or datetime.now(timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=timezone.utc)
+    now_dt = now_dt.astimezone(timezone.utc)
+    now_ts = now_dt.timestamp()
+    interval = int(config.TTL.get("pulse_news") or 1800)
+
+    if not getattr(config, "PULSE_ENABLED", True) or not getattr(
+            config, "PULSE_NEWS_ENABLED", True):
+        return {
+            "status": "disabled",
+            "message": "Market Pulse news snippets are disabled (ECON_PULSE_NEWS=0).",
+            "window_days": getattr(config, "PULSE_NEWS_WINDOW_DAYS", 7),
+            "topics": [
+                {"id": t["id"], "title": t["title"], "kicker": t["kicker"],
+                 "guide": t["guide"], "provider": None, "items": [], "error": None}
+                for t in pulse_engine.TOPICS
+            ],
+            "highlights": [],
+            "errors": {},
+            "refresh_interval_seconds": interval,
+            "provider_issues": [],
+            "coverage": {"topics": len(pulse_engine.TOPICS),
+                         "with_headlines": 0, "headlines": 0, "providers": []},
+            "limitations": pulse_engine.LIMITATIONS,
+        }
+
+    entry = cache_get("pulse_news") or {}
+    raw = entry.get("data")
+    if not isinstance(raw, dict):
+        return {
+            "status": "waiting",
+            "message": "Waiting for the background world & market news refresh.",
+            "window_days": getattr(config, "PULSE_NEWS_WINDOW_DAYS", 7),
+            "topics": [
+                {"id": t["id"], "title": t["title"], "kicker": t["kicker"],
+                 "guide": t["guide"], "provider": None, "items": [], "error": None}
+                for t in pulse_engine.TOPICS
+            ],
+            "highlights": [],
+            "errors": {},
+            "refresh_interval_seconds": interval,
+            "provider_issues": _pulse_provider_issues(providers),
+            "coverage": {"topics": len(pulse_engine.TOPICS),
+                         "with_headlines": 0, "headlines": 0, "providers": []},
+            "limitations": pulse_engine.LIMITATIONS,
+        }
+
+    view = dict(raw)
+    view["refresh_interval_seconds"] = interval
+    at = entry.get("at")
+    try:
+        at_f = float(at)
+    except (TypeError, ValueError):
+        at_f = None
+    if at_f is not None:
+        view["checked_at_utc"] = datetime.fromtimestamp(
+            at_f, timezone.utc
+        ).isoformat(timespec="minutes")
+        view["next_check_in_seconds"] = max(0, int(at_f + interval - now_ts))
+    view["provider_issues"] = _pulse_provider_issues(providers, view)
+    return view
+
+
+def build_pulse_view(sections, *, demo=False, now=None):
+    if not getattr(config, "PULSE_ENABLED", True):
+        return {
+            "status": "disabled",
+            "message": "The Market Pulse tab is disabled (ECON_PULSE=0).",
+            "backdrops": {},
+            "metals_spot": {},
+            "drivers": [],
+            "news": {"status": "disabled", "topics": [], "highlights": []},
+            "cheatsheet": [],
+            "disclaimer": pulse_engine.DISCLAIMER,
+        }
+    return pulse_engine.build_pulse(sections, demo=demo, now=now)
+
+
+def refresh_pulse():
+    """Force-refresh only the Market Pulse RSS feeds (used by `/pulse?refresh=1`)."""
+    if not config.DEMO:
+        sources.reset_breakers("pulse_news")
+    for key, fn, ttl in REGISTRY:
+        if key == "pulse_news":
+            fetch_into_cache(key, fn, ttl)
+            break
 
 
 def refresh_drawdowns():
@@ -1384,6 +1558,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
+            if path == "/pulse" and parsed.query == "refresh=1":
+                refresh_pulse()
+                self.send_response(303)
+                self.send_header("Location", "/pulse")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             if path == "/":
                 s = summary()
                 page = render.build_page(
@@ -1404,6 +1586,20 @@ class Handler(BaseHTTPRequestHandler):
                     refresh=config.REFRESH_SECONDS,
                 )
                 self._send(200, page.encode(), "text/html; charset=utf-8")
+            elif path == "/pulse":
+                s = summary()
+                page = render.build_pulse_page(
+                    s.get("pulse") or {},
+                    demo=config.DEMO,
+                    generated_at=datetime.now(timezone.utc).astimezone(),
+                    refresh=config.REFRESH_SECONDS,
+                )
+                self._send(200, page.encode(), "text/html; charset=utf-8")
+            elif path == "/api/pulse":
+                s = summary()
+                body = json.dumps(s.get("pulse") or {}, default=str,
+                                  indent=1).encode()
+                self._send(200, body, "application/json")
             elif path == "/drawdowns":
                 page = render.build_drawdown_page(drawdown_view(), demo=config.DEMO,
                     generated_at=datetime.now(timezone.utc).astimezone(), refresh=config.REFRESH_SECONDS)
@@ -1489,6 +1685,18 @@ class Handler(BaseHTTPRequestHandler):
                                   or {}).get("state"),
                     },
                     "telegram": alerts.status(),
+                    "pulse": {
+                        "status": (s.get("pulse") or {}).get("status"),
+                        "metals_posture": (((s.get("pulse") or {}).get("backdrops") or {})
+                                           .get("metals") or {}).get("posture"),
+                        "stocks_posture": (((s.get("pulse") or {}).get("backdrops") or {})
+                                           .get("stocks") or {}).get("posture"),
+                        "news_status": ((s.get("pulse") or {}).get("news") or {}).get("status"),
+                        "news_checked_at_utc": ((s.get("pulse") or {}).get("news")
+                                                or {}).get("checked_at_utc"),
+                        "news_coverage": ((s.get("pulse") or {}).get("news")
+                                          or {}).get("coverage") or {},
+                    },
                     "drawdowns": {
                         "quotes_status": ((s.get("drawdowns") or {}).get("quotes") or {}).get("status"),
                         "quotes_checked_at_utc": ((s.get("drawdowns") or {}).get("quotes") or {}).get("checked_at_utc"),

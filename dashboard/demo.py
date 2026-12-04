@@ -376,3 +376,116 @@ def index_quotes_batch(symbols=None, *, now=None):
         },
         "demo": True,
     }
+
+
+_DEMO_PULSE_SNIPPETS = {
+    "metals": [
+        "DEMO: Central banks extend bullion reserve purchases for another quarter",
+        "DEMO: Silver industrial demand from solar-cell makers stays resilient",
+        "DEMO: Gold holds steady as traders weigh real Treasury yields against USD moves",
+        "DEMO: Asian physical bullion dealers report steady bar and coin inquiries",
+    ],
+    "rates_fed": [
+        "DEMO: Federal Reserve officials signal patience while watching services inflation",
+        "DEMO: Treasury 10-year yields drift lower ahead of policy minutes",
+        "DEMO: Global central banks balance rate-cut timing against currency stability",
+        "DEMO: Bond market prices gradual policy normalization over coming quarters",
+    ],
+    "inflation_economy": [
+        "DEMO: Monthly CPI report shows core goods cooling while shelter stays sticky",
+        "DEMO: US payrolls expand at a moderate pace, keeping soft-landing hopes intact",
+        "DEMO: Manufacturing PMI points to mixed factory orders across major exporters",
+        "DEMO: Consumer spending holds up despite elevated borrowing rates",
+    ],
+    "geopolitics_energy": [
+        "DEMO: Red Sea shipping reroutes keep container and energy insurance costs elevated",
+        "DEMO: Crude oil fluctuates as OPEC supply discipline meets global demand worries",
+        "DEMO: New tariff proposals put global electronics and industrial supply chains in focus",
+        "DEMO: Safe-haven flows pick up ahead of weekend diplomatic talks",
+    ],
+    "stocks_tech": [
+        "DEMO: S&P 500 and Nasdaq advance as semiconductor capex guidance beats estimates",
+        "DEMO: Corporate earnings season highlights margin resilience in mega-cap tech",
+        "DEMO: Asian chip packaging and testing suppliers track US AI server demand",
+        "DEMO: Defensive healthcare and utility shares lag during broad risk-on session",
+    ],
+}
+
+
+def fetch_pulse_news(*, days=7, per_topic=4, now=None):
+    """Synthetic macro & precious-metals headlines for offline layout previews.
+
+    Every headline is prefixed DEMO and carries no external link so a demo
+    preview can never be mistaken for live world news.
+    """
+    import pulse
+
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    moment = moment.astimezone(timezone.utc)
+    cap = max(1, min(int(per_topic), 6))
+    topics_out = []
+    highlights = []
+    total = 0
+
+    for idx, meta in enumerate(pulse.TOPICS):
+        tid = meta["id"]
+        samples = (_DEMO_PULSE_SNIPPETS.get(tid) or [])[:cap]
+        entries = []
+        for j, title in enumerate(samples):
+            stamp = moment - timedelta(hours=2 + idx * 2 + j * 5)
+            item = {
+                "title": title,
+                "link": None,
+                "publisher": "DEMO synthetic",
+                "published_utc": stamp.isoformat(timespec="minutes"),
+                "topic_id": tid,
+                "topic_title": meta["title"],
+                "channel": pulse.classify_headline_channel(title, tid),
+                "_published": stamp,
+            }
+            entries.append(item)
+            highlights.append(dict(item))
+        for item in entries:
+            item.pop("_published", None)
+        total += len(entries)
+        topics_out.append({
+            "id": tid,
+            "title": meta["title"],
+            "kicker": meta["kicker"],
+            "guide": meta["guide"],
+            "provider": "DEMO synthetic",
+            "items": entries,
+            "error": None,
+        })
+
+    highlights.sort(key=lambda x: x["_published"], reverse=True)
+    top_highlights = []
+    for item in highlights[:5]:
+        item.pop("_published", None)
+        top_highlights.append(item)
+
+    return {
+        "status": "ok",
+        "message": "Synthetic demo macro & bullion headlines — not real news.",
+        "window_days": days,
+        "per_topic_limit": cap,
+        "fetched_at_utc": moment.isoformat(timespec="minutes"),
+        "topics": topics_out,
+        "highlights": top_highlights,
+        "errors": {},
+        "news_providers": [],
+        "coverage": {
+            "topics": len(pulse.TOPICS),
+            "with_headlines": len(topics_out),
+            "headlines": total,
+            "providers": ["DEMO synthetic"],
+        },
+        "limitations": (
+            "Demo mode: these snippets are generated locally with no links for "
+            "layout preview only. On the server without ECON_DEMO=1, live RSS "
+            "feeds are used."
+        ),
+        "demo": True,
+    }
