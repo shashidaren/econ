@@ -18,6 +18,7 @@ GOLD_GRAMS_PER_TROY_OUNCE = 31.1034768
 # this to its own maximum: Yahoo `GC=F` returns its full daily history, Stooq
 # serves deep history, and CoinGecko's free API stops at 365 daily points.
 GOLD_HISTORY_DAYS = 3650
+RECENT_CLOSES_KEPT = 60
 TTL = 60 * 60
 QUOTE_TTL = 5 * 60
 
@@ -109,6 +110,9 @@ def from_history(name, rows, source, *, today=None):
         "intraday_peak_note": None,
         "history_start": ordered[0][0].isoformat(),
         "history_end": current_day.isoformat(),
+        # Last RECENT_CLOSES_KEPT daily closes (oldest→newest) for the Breakout tab.
+        "recent_closes": [[d.isoformat(), c]
+                          for d, (c, _h) in ordered[-RECENT_CLOSES_KEPT:]],
         "source": source,
         "quote": None,
     }

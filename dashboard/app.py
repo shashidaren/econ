@@ -14,6 +14,8 @@ Endpoints:  /             the dashboard
             /economies    Economy 101 (US vs Malaysia explainer)
             /drawdowns    index peak-to-current drawdowns
             /api/drawdowns index drawdown data as JSON
+            /breakout     gold breakout confirmation checklist (3 rules)
+            /api/breakout breakout checklist as JSON
             /stocks       short-term stock screen
             /pick         best-pick planner (price, MYT timing, sell plan)
             /api/summary  data as JSON
@@ -40,6 +42,7 @@ from urllib.parse import urlparse
 
 import alerts
 import backtest as backtest_engine
+import breakout
 import briefing
 import config
 import economy
@@ -305,6 +308,10 @@ def build_registry():
         s, years=1), config.TTL["fred"]))
     real_sid, _ = config.FRED_REAL
     reg.append(("fred:real", lambda s=real_sid: backend.fred_series(
+        s, years=1), config.TTL["fred"]))
+    # Broad USD index for the Breakout tab's DXY-trend leg (1 year, same TTL).
+    usd_sid, _ = config.FRED_USD
+    reg.append(("fred:usd", lambda s=usd_sid: backend.fred_series(
         s, years=1), config.TTL["fred"]))
 
     # 4. Global indices & commodities (multi-source: Yahoo -> FRED -> Stooq)
@@ -1234,6 +1241,7 @@ def summary():
         "breakeven": get_data("fred:breakeven") or [],
         "breakeven_meta": (be_sid, be_title),
         "real_yield": get_data("fred:real") or [],
+        "usd_index": get_data("fred:usd") or [],
         "real_yield_meta": (real_sid, real_title),
         "errors": errors[:6],
         "providers": providers,
@@ -1246,7 +1254,23 @@ def summary():
     out["briefing"] = briefing.build_briefing(out)
     out["economy"] = economy.build_economy(out)
     out["pulse"] = build_pulse_view(out, demo=config.DEMO)
+    out["breakout"] = build_breakout_view(out, demo=config.DEMO)
     return out
+
+
+def build_breakout_view(out, *, demo=False):
+    """Breakout checklist from the same cached inputs as Drawdowns and Pulse."""
+    items = (out.get("drawdowns") or {}).get("items") or []
+    gold = next((i for i in items if isinstance(i, dict)
+                 and i.get("symbol") == drawdown.GOLD_SYMBOL), None) or {}
+    backdrops = (out.get("pulse") or {}).get("backdrops") or {}
+    return breakout.build_breakout(
+        real_yield=out.get("real_yield"),
+        usd_index=out.get("usd_index"),
+        gold_closes=gold.get("recent_closes"),
+        metals_backdrop=backdrops.get("metals"),
+        demo=demo,
+    )
 
 
 def _pulse_provider_issues(providers, news_view=None):
@@ -1606,6 +1630,20 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, page.encode(), "text/html; charset=utf-8")
             elif path == "/api/drawdowns":
                 self._send(200, json.dumps(drawdown_view(), indent=1).encode(), "application/json")
+            elif path == "/breakout":
+                s = summary()
+                page = render.build_breakout_page(
+                    s.get("breakout") or {},
+                    demo=config.DEMO,
+                    generated_at=datetime.now(timezone.utc).astimezone(),
+                    refresh=config.REFRESH_SECONDS,
+                )
+                self._send(200, page.encode(), "text/html; charset=utf-8")
+            elif path == "/api/breakout":
+                s = summary()
+                body = json.dumps(s.get("breakout") or {}, default=str,
+                                  indent=1).encode()
+                self._send(200, body, "application/json")
             elif path == "/economies":
                 s = summary()
                 page = render.build_economy_page(

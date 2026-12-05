@@ -336,6 +336,27 @@ footer{margin-top:36px;color:var(--muted);font-size:12px;border-top:1px solid va
   .pick-quote{text-align:left}
   .pick-level-price{font-size:17px}
 }
+.bo-hero{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.bo-hero h3{margin:0 0 6px;font-size:18px}
+.bo-count{font-size:28px;font-weight:700;margin:4px 0 8px}
+.bo-bias{border-left:4px solid var(--muted);padding:8px 12px;background:var(--panel2);border-radius:6px}
+.bo-bias.tone-ok{border-color:var(--up)}
+.bo-bias.tone-caution{border-color:var(--warn)}
+.bo-bias.tone-risk{border-color:var(--down)}
+.bo-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.bo-rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.bo-rule h4{margin:0 0 4px;font-size:15px}
+.bo-req{color:var(--muted);font-size:12px;margin:0 0 10px}
+.bo-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.bo-pill.pass{background:rgba(38,166,154,.18);color:var(--up)}
+.bo-pill.fail{background:rgba(239,83,80,.18);color:var(--down)}
+.bo-pill.unavailable{background:rgba(139,147,167,.18);color:var(--muted)}
+.bo-detail{font-size:13px;line-height:1.5;margin:10px 0 0}
+.bo-table{width:100%;border-collapse:collapse;font-size:14px}
+.bo-table th,.bo-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.bo-table td.num{text-align:right;white-space:nowrap}
+.bo-note{color:var(--muted);font-size:12px}
+@media (max-width:820px){.bo-rules{grid-template-columns:1fr}}
 """
 
 PAGE = """<!doctype html>
@@ -648,6 +669,7 @@ def tabs(active):
             + link("/pulse", "pulse", "Pulse")
             + link("/economies", "economies", "Economy 101")
             + link("/drawdowns", "drawdowns", "Drawdowns")
+            + link("/breakout", "breakout", "Breakout")
             + link("/stocks", "stocks", "Stocks")
             + link("/pick", "pick", "Pick")
             + "</nav>")
@@ -2469,6 +2491,129 @@ def build_drawdown_page(view, *, demo=False, generated_at=None, refresh=300):
                          "document.getElementById('refresh-now').addEventListener('click', () => { status.textContent = 'Fetching latest drawdown histories & quotes…'; location.assign('/drawdowns?refresh=1'); });")
                 .replace("<title>econ — world at a glance</title>",
                          "<title>Market drawdowns — econ</title>"))
+
+
+def _bo_pct(val) -> str:
+    try:
+        vf = float(val)
+    except (TypeError, ValueError):
+        return "—"
+    if not math.isfinite(vf):
+        return "—"
+    return f"{vf:+.2f}%"
+
+
+def _bo_num(val, dec=2, unit="") -> str:
+    try:
+        vf = float(val)
+    except (TypeError, ValueError):
+        return "—"
+    if not math.isfinite(vf):
+        return "—"
+    return f"{vf:,.{dec}f}{unit}"
+
+
+_BO_STATUS_LABEL = {"pass": "PASS", "fail": "FAIL", "unavailable": "AWAITING DATA"}
+
+
+def _bo_rule_card(rule: dict) -> str:
+    status = str(rule.get("status") or "unavailable")
+    if status not in _BO_STATUS_LABEL:
+        status = "unavailable"
+    return (
+        f'<article class="bo-rule" aria-label="Rule {esc(rule.get("id"))}">'
+        f'<h4>Rule {esc(rule.get("id"))} — {esc(rule.get("title"))}</h4>'
+        f'<p class="bo-req">{esc(rule.get("requirement"))}</p>'
+        f'<span class="bo-pill {status}">{_BO_STATUS_LABEL[status]}</span>'
+        f'<p class="bo-detail">{esc(rule.get("detail"))}</p>'
+        '</article>'
+    )
+
+
+def build_breakout_page(view, *, demo=False, generated_at=None, refresh=300):
+    now = generated_at or datetime.now(timezone.utc).astimezone()
+    view = view if isinstance(view, dict) else {}
+    banner = '<span class="badge demo">DEMO MODE — sample data</span>' if demo else ""
+    passed = int(view.get("passed") or 0)
+    total = int(view.get("total") or 3)
+    headline = esc(view.get("headline") or f"0 of {total} Rules Passed")
+    pos = view.get("positioning") if isinstance(view.get("positioning"), dict) else {}
+    tone = esc(pos.get("tone") or "muted")
+    ref = view.get("reference") if isinstance(view.get("reference"), dict) else {}
+    comp = view.get("composite") if isinstance(view.get("composite"), dict) else {}
+    rules = view.get("rules") if isinstance(view.get("rules"), list) else []
+
+    if view.get("status") != "ok":
+        hero_note = ('<p class="bo-note">Waiting for gold daily closes and the FRED '
+                     'real-yield and USD series. Rules show as awaiting data until they load.</p>')
+    else:
+        hero_note = ""
+
+    bias_html = (f'<div class="bo-bias tone-{tone}"><strong>{esc(pos.get("bias") or "—")}.</strong> '
+                 f'{esc(pos.get("text") or "")}</div>')
+
+    cards = "".join(_bo_rule_card(r) for r in rules if isinstance(r, dict))
+
+    level_rows = []
+    for lvl in view.get("levels") or []:
+        if not isinstance(lvl, dict):
+            continue
+        level_rows.append(
+            f'<tr><td>{esc(lvl.get("label"))}<br><span class="bo-note">{esc(lvl.get("note"))}</span></td>'
+            f'<td class="num"><b>${_bo_num(lvl.get("price"), 2)}</b></td>'
+            f'<td class="num">{_bo_pct(lvl.get("pct_vs_spot"))}</td></tr>')
+    if level_rows:
+        levels_html = ('<table class="bo-table"><thead><tr><th>Level</th>'
+                       '<th style="text-align:right">USD / oz</th>'
+                       '<th style="text-align:right">vs spot</th></tr></thead><tbody>'
+                       + "".join(level_rows) + "</tbody></table>")
+    else:
+        levels_html = '<p class="bo-note">Levels appear once 23 daily gold closes are loaded.</p>'
+
+    comp_score = comp.get("score")
+    comp_txt = (f"{float(comp_score):+.2f}" if isinstance(comp_score, (int, float))
+                else "—")
+    ref_html = (
+        '<div class="econ-stats" style="margin-top:6px">'
+        f'<div class="econ-stat"><small>Gold close</small><b>${_bo_num(ref.get("gold_close"), 2)}</b>'
+        f'<span>{esc(ref.get("gold_date") or "no close yet")}</span></div>'
+        f'<div class="econ-stat"><small>10Y TIPS real yield</small><b>{_bo_num(ref.get("tips_real_yield"), 2, "%")}</b>'
+        f'<span>{esc(ref.get("tips_as_of") or "awaiting FRED")}</span></div>'
+        f'<div class="econ-stat"><small>USD index (DXY proxy)</small><b>{_bo_num(ref.get("usd_index"), 2)}</b>'
+        f'<span>{esc(ref.get("usd_as_of") or "awaiting FRED")}</span></div>'
+        f'<div class="econ-stat"><small>Composite score</small><b>{esc(comp_txt)}</b>'
+        f'<span>{esc(comp.get("tailwind", 0))} tailwind · {esc(comp.get("headwind", 0))} headwind · '
+        f'{esc(comp.get("mixed", 0))} mixed of {esc(comp.get("available", 0))} loaded</span></div>'
+        '</div>')
+
+    body = f'''<header><h1>ECON<span>.</span>world</h1>
+<span class="updated">updated {esc(now.strftime("%Y-%m-%d %H:%M %Z"))}</span>{banner}</header>
+{tabs("breakout")}
+<div class="stock-intro"><h2>Gold breakout checklist</h2>
+<p>Three rule gates that must all pass before a gold breakout counts as confirmed: a macro composite at or above +35, a falling real-rate or dollar trend, and three consecutive daily closes at least 1.5% above the consolidation ceiling. Levels are computed from the latest cached closes and show their distance from spot.</p>
+<p><strong>Proxies:</strong> the composite is the net Pulse metals signal score; the dollar leg uses the broad trade-weighted USD index (FRED DTWEXBGS) because DXY itself is not published on FRED. Both use trend, not level.</p>
+<p class="bo-note">{esc(view.get("disclaimer") or "")}</p>
+</div>
+<section class="bo-hero" aria-label="Checklist summary">
+<h3>{esc(view.get("title") or "Breakout Confirmation Checklist")} ({headline})</h3>
+<div class="bo-count">{passed} <span class="bo-note">of {total}</span></div>
+{bias_html}{hero_note}
+</section>
+<div class="bo-rules">{cards}</div>
+<section class="bo-hero" aria-label="Price triggers">
+<h3>Key price triggers</h3>
+{levels_html}
+</section>
+<section class="bo-hero" aria-label="Inputs">
+<h3>Inputs behind the rules</h3>
+{ref_html}
+<p class="bo-note">Composite method: {esc(comp.get("method") or "")}. Generated {esc(view.get("generated_at_utc") or "")}.</p>
+</section>'''
+    return (PAGE.replace("__STYLE__", STYLE)
+                .replace("__REFRESH__", str(max(60, int(refresh))))
+                .replace("__BODY__", body)
+                .replace("<title>econ — world at a glance</title>",
+                         "<title>Breakout checklist — econ</title>"))
 
 
 def build_page(sections, *, demo=False, generated_at=None, refresh=300,

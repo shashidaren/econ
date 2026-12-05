@@ -94,6 +94,9 @@ FRED_POLICY = [
 FRED_CURVE = ("T10Y2Y", "US 10Y − 2Y Treasury Spread", 4)   # (id, title, years shown)
 FRED_BREAKEVEN = ("T10YIE", "US 10Y Breakeven Inflation")
 FRED_REAL = ("DFII10", "US 10Y Real Yield")  # TIPS yield; the usual gold headwind/tailwind
+# Broad trade-weighted USD index (daily). DXY itself is not on FRED, so the
+# Breakout tab uses this as a proxy and only ever reads its trend, not its level.
+FRED_USD = ("DTWEXBGS", "Broad US Dollar Index (DXY proxy)")
 
 # --- Economy 101 tab (US vs Malaysia) ---------------------------------------
 # Annual World Bank series for the two economies, drawn from the same provider
