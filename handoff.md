@@ -372,6 +372,39 @@ Preview (no network needed): `ECON_DEMO=1 python3 dashboard/app.py` → sample d
 
 ## 9. Session log
 
+### 2026-12-05 — Breakout checklist tab (`/breakout`) — gold rules A/B/C
+
+- **Ask:** add a new tab that computes a gold "Breakout Confirmation Checklist" like the
+  user's example: Rule A (composite ≥ +35), Rule B (10Y TIPS 20D slope < 0 OR DXY
+  downtrend), Rule C (3 daily closes ≥ consolidation ceiling +1.5%), plus key price
+  triggers and a positioning note.
+- **Implemented:**
+  - `dashboard/breakout.py` (new): pure calculations, no network. OLS 20-session slope,
+    composite = (tailwinds − headwinds) ÷ loaded Pulse metals channels × 100, ceiling =
+    highest close in the 20 sessions before the last 3, trigger = ceiling × 1.015,
+    floor = lowest close in that same window. Rule B passes if either leg is falling; a
+    leg with too little history makes the rule `unavailable`, not `fail`.
+  - `dashboard/drawdown.py`: `from_history` keeps the last 60 closes as
+    `recent_closes`, so Rule C reuses the gold history already fetched (no new upstream call).
+  - `dashboard/config.py`, `dashboard/app.py`: `config.FRED_USD = DTWEXBGS`, a new
+    `fred:usd` cache entry, `build_breakout_view()` in `summary()`, the `/breakout` page,
+    `/api/breakout`, and a nav tab.
+  - `dashboard/render.py`: `build_breakout_page()` plus `.bo-*` styles; `tabs()` gains
+    a Breakout link.
+  - `dashboard/demo.py`: demo level for DTWEXBGS. `tests/test_breakout.py` (25 tests).
+  - `README.md`: new "Breakout checklist" section.
+- **Known limitations / proxies (decision needed):**
+  - DXY is not on FRED. The USD leg uses the broad trade-weighted index (DTWEXBGS), which
+    is a different level (~120 vs DXY ~105), so only its trend is used. A true DXY feed
+    would need a new provider.
+  - The composite is a dashboard proxy from the Pulse metals signals, not the user's own
+    composite formula. It will not reproduce a hand-scored −5.00 exactly.
+  - The user's narrative probabilities (e.g. "<25% near-term") and calendar events
+    (Dec 9 FOMC) are not hard-coded; they go stale.
+  - Levels such as $3,842 and $3,550 are derived from the cached close history, not typed in.
+- **Verification:** `py_compile`, **322/322** Python unit tests (297 existing + 25 new),
+  and an `ECON_DEMO=1` run of `/breakout` and `/api/breakout` (2 of 3 rules pass in demo data).
+
 ### 2026-12-04 — Market Pulse (`/pulse` + `/` glance strip): macro drivers, precious-metals ratios & world news — D33
 
 - **Ask:** review the repo with finance and world-economics expertise, add news snippets and world happenings that influence stock and precious-metal prices in an easy-to-understand glanceable layout/tab for laymen, and merge when done.

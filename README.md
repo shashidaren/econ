@@ -178,6 +178,21 @@ Preview without a server (sample data): `ECON_DEMO=1 python3 dashboard/app.py`
 - Descriptive only. Annual data is history, not today's economy, and nothing on
   the tab is a forecast or investment advice.
 
+## Breakout checklist (gold)
+
+Open **Breakout** (`/breakout`) for a rule-based gold checklist with three gates:
+
+- **Rule A — Macro gate:** net Pulse metals composite score ≥ +35.
+- **Rule B — Rate / FX tailwind:** 10Y TIPS (`DFII10`) 20-session slope < 0, **or** a
+  falling broad USD index (`DTWEXBGS`, used as a DXY proxy because DXY is not on FRED).
+- **Rule C — Technical trigger:** three consecutive daily gold closes ≥ the consolidation
+  ceiling (highest close in the prior 20 sessions) + 1.5%.
+
+It also lists the ceiling, trigger, and range floor with their distance from spot, and
+a rule-driven positioning note. `/api/breakout` returns the same data as JSON. This is
+a computed checklist, not a forecast or trade signal. Computation is offline, from
+cached data only.
+
 ## Index drawdowns
 
 Open **Drawdowns** (`/drawdowns`) for the S&P 500, Nasdaq 100, MSCI World
